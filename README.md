@@ -2,74 +2,29 @@
 
 # RBXLRewind
 
-**The 2018 Roblox client, rebuilt for today's engine.**
+The 2018 Roblox client, rebuilt for today's engine.
 
-Camera · Controls · Top Bar · Player List · Chat
-
-![Luau](https://img.shields.io/badge/Luau-00A2FF?style=for-the-badge&logo=lua&logoColor=white)
-![Roblox Studio](https://img.shields.io/badge/Roblox_Studio-000000?style=for-the-badge&logo=roblox&logoColor=white)
-![Era](https://img.shields.io/badge/era-2018-E2231A?style=for-the-badge)
-![Status](https://img.shields.io/badge/status-v1-brightgreen?style=for-the-badge)
-
-[Features](#features) · [Installation](#installation) · [Architecture](#architecture) · [Configuration](#configuration) · [Differences](#differences-from-2018)
+![Luau](https://img.shields.io/badge/Luau-00A2FF?style=flat-square&logo=lua&logoColor=white)
+![Roblox Studio](https://img.shields.io/badge/Roblox_Studio-000000?style=flat-square&logo=roblox&logoColor=white)
+![Era](https://img.shields.io/badge/era-2018-E2231A?style=flat-square)
 
 </div>
 
----
-
-RBXLRewind recreates the 2018 Roblox client on the current engine. Where the original 2018 CoreScripts could still run, they were ported directly. Everything else was rebuilt and tuned against measurements taken in a 2018 client build.
+RBXLRewind recreates the 2018 Roblox client on the current engine: the camera, the character controller, the top bar, the player list and the chat. Where the original 2018 CoreScripts could still run, they were ported directly. Everything else was rebuilt and tuned against measurements taken in a 2018 client build.
 
 > [!NOTE]
 > Measured against the 2018 client: wheel zoom steps from a 12.5-stud start are **12.50 → 16.17 → 20.41 → 25.30 → 30.96**, and the hold-to-rejump delay is **~55 ms**. RBXLRewind matches both.
 
 ## Features
 
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### 🎥 Camera
-2018 rotation math, RK4 step zoom, popper cam, character fade when zoomed in close, and the original shift lock with its on-screen button. Supports gamepad with the 2018 thumbstick curve and R3 zoom toggle.
-
-</td>
-<td width="50%" valign="top">
-
-### 🏃 Controls
-Humanoid-driven movement with the 2018 jump rules, snappy air control, classic truss climbing, and 89° slopes.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### ❤️ Top Bar
-Name and health item from the 2018 `Topbar.lua`. The health bar blends from green through yellow to red, a red overlay flashes on big hits, and your leaderstats show as columns in the top bar.
-
-</td>
-<td valign="top">
-
-### 📋 Player List
-Port of the 2018 `PlayerlistModule`: team grouping, team score totals, stat sorting, membership icons, and the click-a-player menu.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### 💬 Chat
-The 2018 Lua chat system and bubble chat. Press `/` to start typing.
-
-</td>
-<td valign="top">
-
-### 🖱️ Cursor
-The 2018 arrow cursor, which switches to the hand when you hover over a `ClickDetector` in range.
-
-</td>
-</tr>
-</table>
-
----
+| | |
+|---|---|
+| **Camera** | 2018 rotation math, RK4 step zoom, popper cam, character fade up close, and the original shift lock with its on-screen button. Gamepad support with the 2018 thumbstick curve and the R3 zoom toggle. |
+| **Controls** | Humanoid-driven movement with the 2018 jump rules, snappy air control, classic truss climbing and 89° slopes. |
+| **Top bar** | The name and health item from the 2018 `Topbar.lua`, the hurt overlay, and leaderstat columns. |
+| **Player list** | Port of the 2018 `PlayerlistModule`: team grouping, team totals, stat sorting, membership icons and the player menu. |
+| **Chat** | The 2018 Lua chat system and bubble chat. |
+| **Cursor** | The 2018 arrow cursor, which switches to the hand over a `ClickDetector` in range. |
 
 ## Requirements
 
@@ -112,18 +67,14 @@ Chat
 └── ClientChatModules
 ```
 
-> [!TIP]
-> At runtime the client disables the `Health` and `PlayerList` CoreGui types and deletes the developer `Freecam` GUI. No manual setup is needed.
-
----
+At runtime the client disables the `Health` and `PlayerList` CoreGui types and deletes the developer `Freecam` GUI. No manual setup is needed.
 
 ## Architecture
 
 `RewindClient` is the only client entry point. It requires each module in a fixed order and runs that module's `start()` on its own thread:
 
-```mermaid
-flowchart LR
-    A[RewindClient] --> B[Freecam] --> C[Controls] --> D[Camera] --> E[Character] --> F[Health] --> G[PlayerList]
+```
+Freecam → Controls → Camera → Character → Health → PlayerList
 ```
 
 Modules don't keep any state at the global level. All tuning values come from `RewindCore.Config`. The same config file is shared with `RewindServer`.
@@ -142,19 +93,18 @@ Modules don't keep any state at the global level. All tuning values come from `R
 | `PlayerDropDown` | Port of the 2018 `PlayerDropDown`, using today's `SetCore` prompts |
 
 <details>
-<summary><b>🎥 Camera internals</b></summary>
+<summary><b>Camera</b></summary>
 
 <br>
 
 - **Binding.** Bound with `BindToRenderStep("RewindCamera", Enum.RenderPriority.Camera.Value)`. It switches `CameraType` from `Custom` to `Scriptable` and hands control back to Roblox whenever another script changes `CameraType`.
 - **Modern camera input.** Turned off through `PlayerModule.InputContexts.CameraContext.Enabled`.
 - **Rotation.** Uses the 2018 `rotateVector` math. Pitch is clamped to ±80°. Mouse sensitivity is `(4π, 1.9π)` radians per `1920×1200` pixels of movement.
-- **Zoom.**
-  - `Early2018` (the default) uses the 2018 RK4 zoom integrator.
-  - `Late2018` uses a critically damped spring instead.
+- **Zoom.** `Early2018` (the default) uses the 2018 RK4 zoom integrator. `Late2018` uses a critically damped spring instead.
 - **Popper.** `Camera:GetLargestCutoffDistance` with a restore rate of 0.3 studs per 60 Hz frame. The restore rate is scaled by frame time, so it behaves the same at any FPS.
 - **Shift lock.** Applies a 1.75-stud right offset. While shift lock or first person is active, it sets `UserGameSettings.RotationType` to `CameraRelative`, so the engine turns the character to face the camera instantly.
-- **Input bindings.** All input goes through `ContextActionService` at priority 3000:
+
+All input goes through `ContextActionService` at priority 3000:
 
 | Action | Inputs |
 |---|---|
@@ -166,7 +116,7 @@ Modules don't keep any state at the global level. All tuning values come from `R
 </details>
 
 <details>
-<summary><b>🏃 Controls internals</b></summary>
+<summary><b>Controls</b></summary>
 
 <br>
 
@@ -176,7 +126,7 @@ Modules don't keep any state at the global level. All tuning values come from `R
 </details>
 
 <details>
-<summary><b>❤️ Top bar internals</b></summary>
+<summary><b>Top bar</b></summary>
 
 <br>
 
@@ -190,7 +140,7 @@ The right-hand menu bar is rebuilt from the 2018 `Topbar.lua`:
 </details>
 
 <details>
-<summary><b>📋 Player list internals and API</b></summary>
+<summary><b>Player list</b></summary>
 
 <br>
 
@@ -198,7 +148,7 @@ This is a port of the 2018 `PlayerlistModule`. It keeps the original entry layou
 
 - **Removed:** the Xbox, 10-foot and VR code paths, and follow relationships.
 - **Left out:** the `PerformanceStats` offset.
-- **Click-a-player menu:** `PlayerDropDown` calls `StarterGui:SetCore` with `PromptSendFriendRequest`, `PromptUnfriend`, `PromptBlockPlayer` and `PromptUnblockPlayer`. Block and friend status comes from `GetCore("GetBlockedUserIds")` and from the `Player(Un)Blocked` and `Player(Un)Friended` core events.
+- **Player menu:** `PlayerDropDown` calls `StarterGui:SetCore` with `PromptSendFriendRequest`, `PromptUnfriend`, `PromptBlockPlayer` and `PromptUnblockPlayer`. Block and friend status comes from `GetCore("GetBlockedUserIds")` and from the `Player(Un)Blocked` and `Player(Un)Friended` core events.
 
 | Member | Description |
 |---|---|
@@ -209,8 +159,6 @@ This is a port of the 2018 `PlayerlistModule`. It keeps the original entry layou
 | `PlayerList.StatChanged` | Event, fires with `(statName, formattedValue)` for the local player |
 
 </details>
-
----
 
 ## Configuration
 
@@ -233,7 +181,7 @@ Other scripts can set these attributes on `Players.LocalPlayer`:
 
 | Attribute | Type | Effect |
 |---|---|---|
-| `RewindCameraEnabled` | bool | `false` hands the camera back to the engine (e.g. for cutscenes) |
+| `RewindCameraEnabled` | bool | `false` hands the camera back to the engine, e.g. for cutscenes |
 | `RewindZoomStyle` | string | `"Early2018"` or `"Late2018"` |
 | `RewindFaceCamera` | bool | Read-only. `true` while shift lock or first person is active |
 
@@ -245,38 +193,19 @@ task.wait(5)
 player:SetAttribute("RewindCameraEnabled", true)
 ```
 
----
-
 ## Differences from 2018
 
-> [!IMPORTANT]
-> These are limited by the platform, meaning the APIs no longer exist or are reserved for Roblox's own scripts.
+These are limited by the platform, meaning the APIs no longer exist or are reserved for Roblox's own scripts:
 
 - No Follow or Report Abuse entries in the player menu.
 - No friend-request-sent or friend-request-received icons. `Player:GetFriendStatus` isn't available to game scripts.
 - The `Account: 13+` label is hidden. `Player:GetUnder13` isn't available to game scripts.
 - `MembershipType.Premium` has no icon.
 
-### Roadmap
-
-- [x] Camera, zoom, shift lock, gamepad
-- [x] Character controller and physics
-- [x] Top bar name, health and leaderstats
-- [x] Player list and player menu
-- [x] Chat and bubble chat
-- [ ] Left side of the 2018 top bar
-- [ ] 2018 Escape menu
-- [ ] 2018 loading screen
-- [ ] Touch controls (touch-only devices currently fall back to the engine defaults)
-
----
+On touch-only devices, the camera and controls modules don't start, so mobile players get the engine defaults.
 
 ## Credits
 
 `ChatScript`, `BubbleChat`, `ChatServiceRunner`, the chat modules, and the ported player list and top bar logic are derived from Roblox's 2018 CoreScripts. All rights to that code belong to Roblox Corporation.
 
-<div align="center">
-
 <sub>RBXLRewind is not affiliated with or endorsed by Roblox.</sub>
-
-</div>
