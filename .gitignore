@@ -1,0 +1,12 @@
+/Packages
+/ServerPackages
+/DevPackages
+sourcemap.json
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+*.rbxm
+*.rbxmx
+Classic2018Health.lua
+Measure2018Feel.lua

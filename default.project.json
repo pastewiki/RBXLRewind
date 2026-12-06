@@ -1,0 +1,23 @@
+{
+	"name": "RBXLRewind",
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"$path": "src/ReplicatedStorage",
+			"Packages": {
+				"$path": { "optional": "Packages" }
+			}
+		},
+		"ServerScriptService": {
+			"$path": "src/ServerScriptService"
+		},
+		"StarterPlayer": {
+			"StarterPlayerScripts": {
+				"$path": "src/StarterPlayerScripts"
+			}
+		},
+		"Chat": {
+			"$path": "src/Chat"
+		}
+	}
+}
