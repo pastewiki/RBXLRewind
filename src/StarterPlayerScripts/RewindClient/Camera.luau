@@ -38,6 +38,7 @@ local shiftLockIcon = nil
 local lastPopAmount = 0
 local lastZoomLevel = 0
 local lastTransparency = nil
+local lastCharacter = nil
 local lastTransparencyUpdate = os.clock()
 local transparencyDirty = true
 local transparencyCharacter = nil
@@ -541,6 +542,18 @@ end
 
 local function onCharacterAdded(character)
 	local humanoid = character:WaitForChild("Humanoid", 5)
+	local previousCharacter = lastCharacter
+	lastCharacter = character
+	local camera = workspace.CurrentCamera
+	if humanoid and camera and player.Character == character then
+		local subject = camera.CameraSubject
+		if subject == nil
+			or not subject:IsDescendantOf(workspace)
+			or (previousCharacter ~= nil and subject:IsDescendantOf(previousCharacter))
+		then
+			camera.CameraSubject = humanoid
+		end
+	end
 	local start = os.clock()
 	while os.clock() - start < 0.3 and (humanoid == nil or humanoid.RootPart == nil) do
 		task.wait()
