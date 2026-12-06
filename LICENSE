@@ -19,3 +19,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+This license does not cover files derived from Roblox's 2018 CoreScripts, which
+remain the property of Roblox Corporation: src/Chat, src/ServerScriptService/
+ChatServiceRunner, src/StarterPlayerScripts/RewindChat, and the PlayerList,
+PlayerDropDown, Health and TopbarLeaderstats modules in
+src/StarterPlayerScripts/RewindClient.
